@@ -19,6 +19,27 @@ MiniMax Code, OpenCode, Claude Code, Cursor, Windsurf, VS Code y Codex CLI.
 
 ## Instalación rápida
 
+### Opción 1 — binario ya compilado (sin .NET)
+
+Descarga desde [Releases](https://github.com/clawsuit/mta-bridge-mcp/releases/latest):
+
+| Plataforma | Archivo |
+|---|---|
+| Windows x64 | `mta-bridge-mcp-1.0.0-win-x64.zip` |
+| Linux x64 | `mta-bridge-mcp-1.0.0-linux-x64.zip` |
+| macOS Apple Silicon | `mta-bridge-mcp-1.0.0-osx-arm64.zip` |
+
+Descomprime y registra el ejecutable en tu cliente:
+
+```powershell
+.\install.ps1 --skip-build --exe "C:\tools\mta-bridge-mcp\MtaBridgeMcp.exe"
+```
+
+Los zips son **autocontenidos**: no requieren .NET instalado. Verifica la
+descarga con `SHA256SUMS.txt`.
+
+### Opción 2 — desde el código
+
 ```powershell
 # Windows
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
