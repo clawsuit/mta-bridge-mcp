@@ -3,6 +3,7 @@ bin/
 obj/
 dist/
 dist-staging/
+build/
 
 # Configuracion local del usuario (nunca se publica: puede contener claves)
 mta-bridge.json

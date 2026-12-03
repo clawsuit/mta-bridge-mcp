@@ -9,6 +9,11 @@
 		<RootNamespace>MtaBridgeMcp</RootNamespace>
 		<InvariantGlobalization>true</InvariantGlobalization>
 		<NoWarn>$(NoWarn);CA1416</NoWarn>
+		<Version>1.0.0</Version>
+		<Authors>Alex Leon (clawsuit)</Authors>
+		<Description>Servidor MCP para MTA:SA: control del servidor, tests, cliente, capturas y wiki.</Description>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<RepositoryUrl>https://github.com/clawsuit/mta-bridge-mcp</RepositoryUrl>
 	</PropertyGroup>
 
 	<ItemGroup>
