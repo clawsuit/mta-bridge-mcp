@@ -125,8 +125,10 @@ fi
 # Utilidades de archivos
 # ---------------------------------------------------------------------------
 
-# Ejecuta python3 si esta disponible (para editar JSON/TOML de forma segura).
+# Ejecuta python3 o node si estan disponibles (para editar JSON/TOML de forma segura).
 have_python() { command -v python3 >/dev/null 2>&1; }
+have_node() { command -v node >/dev/null 2>&1; }
+have_json_editor() { have_python || have_node; }
 
 write_json_config() {
     local path="$1"
@@ -218,13 +220,15 @@ fi
 json_upsert() {
     local path="$1" root_key="$2" name="$3" server_json="$4"
 
-    if ! have_python; then
-        warn "python3 no disponible: registra a mano en $path"
+    if ! have_json_editor; then
+        warn "no hay python3 ni node: registra a mano en $path"
         return 1
     fi
 
     mkdir -p "$(dirname "$path")"
-    python3 - "$path" "$root_key" "$name" "$server_json" <<'PY'
+
+    if have_python; then
+        python3 - "$path" "$root_key" "$name" "$server_json" <<'PY'
 import json, os, sys
 
 path, root_key, name, server_json = sys.argv[1:5]
@@ -250,14 +254,34 @@ with open(path, "w", encoding="utf-8") as handle:
     json.dump(data, handle, indent=2, ensure_ascii=False)
     handle.write("\n")
 PY
+        return $?
+    fi
+
+    node - "$path" "$root_key" "$name" "$server_json" <<'JS'
+const fs = require('fs');
+const [path, rootKey, name, serverJson] = process.argv.slice(2);
+let data = {};
+try {
+  if (fs.existsSync(path)) {
+    const text = fs.readFileSync(path, 'utf8').trim();
+    if (text) data = JSON.parse(text);
+  }
+} catch (e) { data = {}; }
+if (typeof data !== 'object' || data === null || Array.isArray(data)) data = {};
+if (typeof data[rootKey] !== 'object' || data[rootKey] === null || Array.isArray(data[rootKey])) data[rootKey] = {};
+data[rootKey][name] = JSON.parse(serverJson);
+fs.writeFileSync(path, JSON.stringify(data, null, 2) + '\n', 'utf8');
+JS
+    return $?
 }
 
 json_remove() {
     local path="$1" root_key="$2" name="$3"
     [ -f "$path" ] || return 0
-    have_python || { warn "python3 no disponible: quita la entrada $name de $path a mano"; return 1; }
+    have_json_editor || { warn "no hay python3 ni node: quita la entrada $name de $path a mano"; return 1; }
 
-    python3 - "$path" "$root_key" "$name" <<'PY'
+    if have_python; then
+        python3 - "$path" "$root_key" "$name" <<'PY'
 import json, sys
 
 path, root_key, name = sys.argv[1:4]
@@ -274,6 +298,22 @@ if isinstance(servers, dict) and name in servers:
         json.dump(data, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
 PY
+        return 0
+    fi
+
+    node - "$path" "$root_key" "$name" <<'JS'
+const fs = require('fs');
+const [path, rootKey, name] = process.argv.slice(2);
+let data = {};
+try {
+  data = JSON.parse(fs.readFileSync(path, 'utf8'));
+} catch (e) { process.exit(0); }
+if (data && typeof data[rootKey] === 'object' && data[rootKey] !== null) {
+  delete data[rootKey][name];
+  fs.writeFileSync(path, JSON.stringify(data, null, 2) + '\n', 'utf8');
+}
+JS
+    return 0
 }
 
 register_client() {
@@ -453,7 +493,7 @@ apply_acl() {
     cp "$acl_path" "$backup"
     ok "Copia de seguridad: $backup"
 
-    have_python || { warn "python3 no disponible: aplica el fragmento $fragment a mano."; return 0; }
+    have_json_editor || { warn "no hay python3 ni node: aplica el fragmento $fragment a mano."; return 0; }
 
     python3 - "$acl_path" "$fragment" <<'PY'
 import re, sys
@@ -594,6 +634,15 @@ with open(path, "w", encoding="utf-8") as handle:
     handle.write("\n")
 PY
         ok "Perfil activo: $ACTIVE_SERVER"
+    elif have_node; then
+        node - "$config_file" "$ACTIVE_SERVER" <<'JS'
+const fs = require('fs');
+const [path, active] = process.argv.slice(2);
+const data = JSON.parse(fs.readFileSync(path, 'utf8'));
+data.activeServer = active;
+fs.writeFileSync(path, JSON.stringify(data, null, 2) + '\n', 'utf8');
+JS
+        ok "Perfil activo: $ACTIVE_SERVER"
     fi
 fi
 
@@ -605,8 +654,12 @@ if [ -z "$selected_clients" ]; then
     warn "No se detecto ningun cliente. Usa --clients <lista> o --all."
 else
     for client in $selected_clients; do
-        register_client "$client" "$exe_path"
-        registered="${registered:+$registered,}$client"
+        # Un cliente que falla no debe abortar la instalacion completa.
+        if register_client "$client" "$exe_path"; then
+            registered="${registered:+$registered,}$client"
+        else
+            failed_clients="${failed_clients:+$failed_clients,}$client"
+        fi
     done
 fi
 
