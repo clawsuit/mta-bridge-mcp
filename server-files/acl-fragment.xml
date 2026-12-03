@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fragmento para mods/deathmatch/acl.xml del servidor MTA:SA.
+
+  El resource aiBridge expone funciones HTTP, y MTA exige que el derecho
+  "general.http" este habilitado para el recurso que las expone. Sin esto el
+  MCP recibe "Access denied, please login" (HTTP 401) en todas las llamadas.
+
+  COMO APLICARLO
+  1. Abre  mods/deathmatch/acl.xml  de tu servidor.
+  2. Copia los bloques de este archivo DENTRO del <acl> raiz (antes de </acl>).
+  3. Comprueba que el grupo "Everyone" referencia el ACL de acceso HTTP:
+
+         <group name="Everyone">
+             <acl name="Default"></acl>
+             <acl name="HttpAccessACL"></acl>     <-- esta linea
+             <object name="user.*"></object>
+             <object name="resource.*"></object>
+         </group>
+
+     Si prefieres acceso restringido, quita la linea anterior del grupo
+     "Everyone" y asigna HttpAccessACL a un grupo con la cuenta del puente:
+         <group name="McpBridge">
+             <acl name="McpBridgeACL"></acl>
+             <object name="user.mcpbridge"></object>
+         </group>
+
+  NOTA IMPORTANTE
+  MTA reescribe el acl.xml cuando se guardan permisos desde la consola y
+  BORRA los derechos sueltos que no pertenecen a un bloque <acl> con nombre.
+  Por eso los permisos van como bloques <acl> nombrados, nunca como
+  <right> sueltos dentro de un <group>.
+
+  La cuenta "mcpbridge" se crea desde la consola del servidor:
+      addaccount mcpbridge <contrasena>
+  El MCP se autentica con esa cuenta usando Basic auth contra el puerto HTTP.
+-->
+<acl name="HttpAccessACL">
+    <right name="general.http" access="true"></right>
+    <right name="resource.aiBridge.http" access="true"></right>
+    <right name="resource.debugCompanion.http" access="true"></right>
+</acl>
+<acl name="McpBridgeACL">
+    <right name="general.http" access="true"></right>
+    <right name="resource.aiBridge.http" access="true"></right>
+    <right name="resource.debugCompanion.http" access="true"></right>
+</acl>
+<group name="McpBridge">
+    <acl name="McpBridgeACL"></acl>
+    <object name="user.mcpbridge"></object>
+</group>

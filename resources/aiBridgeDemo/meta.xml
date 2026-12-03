@@ -1,0 +1,13 @@
+<meta>
+    <info author="aiBridge" name="aiBridge Demo" description="Resource mínimo para verificar el puente y servir de plantilla de pruebas" type="script" version="1.0.0" />
+
+    <script src="server.lua" type="server" />
+    <script src="client.lua" type="client" />
+
+    <!-- Los tests corren en el entorno del puente, así que el resource debe
+         exportar lo que quiera que se pruebe. -->
+    <export function="demoSum" type="server" />
+    <export function="demoGreeting" type="server" />
+    <export function="demoCreateFlag" type="server" />
+    <export function="demoClientReady" type="client" />
+</meta>

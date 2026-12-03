@@ -1,0 +1,26 @@
+echo Servidor MTA:SA con el puente aiBridge para el MtaBridgeMcp
+echo -------------------------------------------------------------
+echo El resource aiBridge expone el puente HTTP que usa el MCP.
+echo El puerto HTTP se define en mods/deathmatch/mtaserver.conf (<httpport>).
+
+# --- Red -------------------------------------------------------------
+# set lan true   -> modo LAN: el servidor NO se registra en el master
+#                    server publico. Utill para pruebas locales.
+# set lan false  -> servidor publico (requiere que el puerto este abierto).
+set lan true
+
+# Puerto de juego (por defecto 22003). Debe coincidir con "gameAddress"
+# del perfil del servidor en mta-bridge.json.
+set port 22003
+
+# --- Rendimiento ------------------------------------------------------
+set serverfps 40
+set maxplayers 32
+set timezone 0
+
+# --- Recursos del puente ---------------------------------------------
+# aiBridge      : bridge HTTP (httpExec, httpGetLogs, httpConsole, ...)
+# aiBridgeDemo  : resource de ejemplo con tests server/client que usa
+#                 la herramienta run_tests del MCP.
+start aiBridge
+start aiBridgeDemo

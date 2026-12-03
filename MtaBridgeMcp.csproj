@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<AssemblyName>MtaBridgeMcp</AssemblyName>
+		<RootNamespace>MtaBridgeMcp</RootNamespace>
+		<InvariantGlobalization>true</InvariantGlobalization>
+		<NoWarn>$(NoWarn);CA1416</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.5" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.5" />
+		<PackageReference Include="ModelContextProtocol" Version="1.2.0" />
+		<PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Los recursos de un servidor MTA son codigo e datos, no documentacion:
+		     no forman parte del MCP compilado. -->
+		<Compile Remove="resources\**" />
+		<None Remove="resources\**" />
+		<Compile Remove="server-files\**" />
+		<None Remove="server-files\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- mta-bridge.json es configuracion del usuario: se crea en el destino si
+		     no existe, nunca se copia desde el repositorio. -->
+		<None Update="mta-bridge.json">
+			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
+		</None>
+		<None Update="Data\peds.json">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
+		</None>
+		<None Update="Data\vehicles.json">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+			<CopyToPublishDirectory>Always</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,33 @@
+# Salidas de compilacion
+bin/
+obj/
+dist/
+dist-staging/
+
+# Configuracion local del usuario (nunca se publica: puede contener claves)
+mta-bridge.json
+mta-bridge.local.json
+appsettings.json
+appsettings.local.json
+active-server.txt
+
+# Copias de seguridad de archivos de servidor
+*.bak-*
+acl.xml.bak*
+
+# Registros y temporales
+*.log
+*.tmp
+dbg.txt
+mta-server-console*.txt
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vs/
+.vscode/
+.idea/
+*.user

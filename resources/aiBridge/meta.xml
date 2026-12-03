@@ -1,0 +1,48 @@
+<meta>
+    <info author="aiBridge" name="AI Bridge" description="HTTP bridge so an AI agent can inspect, drive and test MTA resources" type="script" version="1.0.0" />
+
+    <script src="shared/runner.lua" type="shared" />
+
+    <script src="server/auth.lua" type="server" />
+    <script src="server/logs.lua" type="server" />
+    <script src="server/bridge.lua" type="server" />
+    <script src="server/console.lua" type="server" />
+
+    <script src="client/tests.lua" type="client" />
+    <script src="client/exec.lua" type="client" />
+
+    <export function="httpPing" http="true" type="server" />
+    <export function="httpExec" http="true" type="server" />
+    <export function="httpStartResource" http="true" type="server" />
+    <export function="httpRestartResource" http="true" type="server" />
+    <export function="httpStopResource" http="true" type="server" />
+    <export function="httpGetResourceState" http="true" type="server" />
+    <export function="httpGetLogs" http="true" type="server" />
+    <export function="httpGetState" http="true" type="server" />
+    <export function="httpRunServerTests" http="true" type="server" />
+    <export function="httpStartClientTests" http="true" type="server" />
+    <export function="httpPollClientTests" http="true" type="server" />
+    <export function="httpStartClientExec" http="true" type="server" />
+    <export function="httpPollClientExec" http="true" type="server" />
+    <export function="httpRefreshResources" http="true" type="server" />
+    <export function="httpConsole" http="true" type="server" />
+
+    <settings>
+        <setting name="@apiKey" value="default" />
+        <setting name="maxLogEntries" value="500" />
+        <setting name="clientTestTimeoutSeconds" value="60" />
+        <setting name="clientExecTimeoutSeconds" value="30" />
+    </settings>
+
+    <aclrequest>
+        <right name="resource.aiBridge.http" access="true" />
+        <right name="general.http" access="true" />
+        <right name="function.loadstring" access="true" />
+        <right name="function.restartResource" access="true" />
+        <right name="function.startResource" access="true" />
+        <right name="function.stopResource" access="true" />
+        <right name="function.getResourceFromName" access="true" />
+        <right name="function.getResources" access="true" />
+        <right name="function.getResourceState" access="true" />
+    </aclrequest>
+</meta>
